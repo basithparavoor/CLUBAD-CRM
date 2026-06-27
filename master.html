@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CLUBAD CRM - Master Controls</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } } }
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+    .hidden-force { display: none !important; }
+  </style>
+</head>
+<body class="bg-[#fafafa] dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-lg font-black tracking-tight text-indigo-600 dark:text-indigo-400">CLUBAD CRM</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="sessionUserBadge" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">-</span>
+        <button id="logoutBtn" class="text-xs font-semibold text-rose-600 border border-slate-200 dark:border-slate-700 rounded-xl p-2 cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-900/30">
+          <i class="fa-solid fa-power-off"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col md:flex-row gap-6">
+    <!-- Sidebar Navigation -->
+    <aside class="hidden md:block w-60 shrink-0 space-y-1">
+      <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase px-3 mb-2">Modules</p>
+      <a href="leads.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        <i class="fa-solid fa-wallet mr-2.5"></i> Leads Matrix
+      </a>
+      <a href="analytics.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        <i class="fa-solid fa-chart-pie mr-2.5"></i> Analytics
+      </a>
+      <a href="master.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-semibold bg-slate-900 dark:bg-indigo-600 text-white cursor-pointer">
+        <i class="fa-solid fa-crown mr-2.5"></i> Master & Pipeline
+      </a>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 flex flex-col gap-6">
+
+      <!-- MASTER ADMIN SECTION -->
+      <section id="masterAdminSection" class="hidden-force flex flex-col gap-4">
+        <div class="bg-indigo-600 p-6 rounded-xl shadow-sm text-white flex justify-between items-center">
+          <div>
+            <h3 class="text-xl font-black mb-1">CLUBAD Master Control</h3>
+            <p class="text-xs text-indigo-200">Global limits, pricing, and credential overrides.</p>
+          </div>
+          <div class="text-right">
+            <span id="masterAccountStatusBadge" class="bg-white text-indigo-900 font-bold px-3 py-1.5 rounded-lg text-xs tracking-wider shadow-sm uppercase">ACTIVE</span>
+            <button id="toggleStatusBtn" class="block mt-2 text-[10px] text-indigo-200 hover:text-white underline cursor-pointer w-full text-right">Toggle Suspension</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+            <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Active Plan</p>
+            <h3 id="masterPlanName" class="text-xl font-black text-indigo-600 dark:text-indigo-400">-</h3>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+            <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Users</p>
+            <h3 class="text-xl font-black text-slate-900 dark:text-white"><span id="masterUserCount">0</span> <span class="text-xs text-slate-400 font-medium">/ <span id="masterUserLimit">0</span></span></h3>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm col-span-2 md:col-span-1">
+            <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Monthly Leads</p>
+            <h3 class="text-xl font-black text-slate-900 dark:text-white"><span id="masterLeadCount">0</span> <span class="text-xs text-slate-400 font-medium">/ <span id="masterLeadLimit">0</span></span></h3>
+          </div>
+        </div>
+
+        <!-- Upgrade Request Alert -->
+        <div id="masterUpgradeAlertBox" class="bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800/50 p-4 rounded-xl hidden-force flex justify-between items-center">
+          <div>
+            <h4 class="text-sm font-bold text-amber-800 dark:text-amber-400"><i class="fa-solid fa-bell mr-1"></i> Pending Upgrade Request</h4>
+            <p class="text-xs text-amber-700 dark:text-amber-500 mt-0.5">Company requested upgrade to: <span id="masterUpgradeRequestedTier" class="font-black underline"></span></p>
+          </div>
+          <button id="approveUpgradeBtn" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm cursor-pointer transition-colors">Approve</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Manual Override -->
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Manual Plan Override</h3>
+            <form id="planOverrideForm" class="space-y-3">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Plan Tier</label>
+                <select id="masterOverridePlan" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg py-2 px-3 text-xs outline-none">
+                  <option value="TRIAL">Trial</option><option value="BASIC">Basic</option><option value="PRO">Pro</option><option value="ADVANCED">Advanced</option><option value="ENTERPRISE">Enterprise</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Max Users</label>
+                  <input type="number" id="masterOverrideUsers" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg py-2 px-3 text-xs outline-none">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider">Max Leads</label>
+                  <input type="number" id="masterOverrideLeads" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg py-2 px-3 text-xs outline-none">
+                </div>
+              </div>
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2 rounded-lg mt-2 cursor-pointer transition-colors">Force Update Limits</button>
+            </form>
+          </div>
+          
+          <!-- Security Override -->
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex flex-col">
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Security Override: Credentials</h3>
+            <div class="flex-1 overflow-y-auto max-h-[220px] pr-2 space-y-2" id="masterCredentialsList">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PIPELINE MANAGEMENT SECTION (Admin & MasterAdmin) -->
+      <section class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex flex-col gap-5">
+        <div><h3 class="text-base font-bold text-slate-900 dark:text-white">Pipeline Track Nodes</h3></div>
+        
+        <form id="pipelineNodeForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-xl">
+          <input type="hidden" id="editOldStatusName">
+          <div class="sm:col-span-1">
+            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Status String Value</label>
+            <input type="text" id="statusLabel" required class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg py-1.5 px-3 text-xs outline-none">
+          </div>
+          <div class="sm:col-span-1 flex items-center h-9">
+            <label class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+              <input type="checkbox" id="statusIsFinal" class="rounded text-indigo-600 dark:bg-slate-900 dark:border-slate-600 outline-none">
+              <span>Final Lock State</span>
+            </label>
+          </div>
+          <div class="sm:col-span-1 text-right">
+            <button type="submit" id="pipelineSubmitBtn" class="w-full sm:w-auto bg-slate-900 dark:bg-indigo-600 text-white font-semibold text-xs px-4 py-2 rounded-lg cursor-pointer">Append Node</button>
+          </div>
+        </form>
+
+        <div class="border border-slate-200/60 dark:border-slate-800 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 dark:bg-slate-800 text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 border-b border-slate-200/60 dark:border-slate-700">
+              <tr>
+                <th class="p-3">Tracking Label</th>
+                <th class="p-3">Active Leads</th>
+                <th class="p-3">Lock Strategy</th>
+                <th class="p-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pipelineTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/50 text-slate-700 dark:text-slate-300">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="master.js"></script>
+</body>
+</html>

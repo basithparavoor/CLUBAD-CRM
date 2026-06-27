@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CLUBAD CRM - Leads Matrix</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } } }
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+    .table-viewport-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .hidden-force { display: none !important; }
+  </style>
+</head>
+<body class="bg-[#fafafa] dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-lg font-black tracking-tight text-indigo-600 dark:text-indigo-400">CLUBAD CRM</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="sessionUserBadge" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">-</span>
+        <button id="logoutBtn" class="text-xs font-semibold text-rose-600 border border-slate-200 dark:border-slate-700 rounded-xl p-2 cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-900/30">
+          <i class="fa-solid fa-power-off"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col md:flex-row gap-6">
+    <!-- Sidebar Navigation -->
+    <aside class="hidden md:block w-60 shrink-0 space-y-1">
+      <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase px-3 mb-2">Modules</p>
+      <a href="leads.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-semibold bg-slate-900 dark:bg-indigo-600 text-white cursor-pointer">
+        <i class="fa-solid fa-wallet mr-2.5"></i> Leads Matrix
+      </a>
+      <!-- Links to future modules -->
+      <a href="dashboard.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        <i class="fa-solid fa-chart-pie mr-2.5"></i> Analytics
+      </a>
+      <a href="attendance.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        <i class="fa-solid fa-calendar-check mr-2.5"></i> Attendance
+      </a>
+    </aside>
+
+    <!-- Main Workspace: Leads -->
+    <main class="flex-1 min-w-0 flex flex-col gap-5">
+      <!-- Controls & Filters -->
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+        <div class="flex flex-col xl:flex-row justify-between gap-4">
+          <div class="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-2">
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fa-solid fa-magnifying-glass text-xs"></i></span>
+              <input type="text" id="filterTextQuery" class="w-full h-9 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-1.5 pl-8 pr-3 text-xs outline-none" placeholder="Search matrix...">
+            </div>
+            <select id="filterStatus" class="h-9 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 text-xs outline-none cursor-pointer">
+              <option value="">All Statuses</option>
+              <option value="NEW LEAD">NEW LEAD</option>
+              <option value="IN PROGRESS">IN PROGRESS</option>
+              <option value="CONVERTED">CONVERTED</option>
+            </select>
+            <input type="date" id="filterFollowUpDate" class="h-9 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 text-xs outline-none cursor-pointer" title="Next Action Date">
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="addLeadBtn" class="bg-slate-900 dark:bg-indigo-600 text-white font-medium text-xs px-3.5 h-9 rounded-xl shadow-sm hover:bg-slate-800 transition-colors">
+              <i class="fa-solid fa-plus mr-1"></i> Add Lead
+            </button>
+            <button id="deleteSelectedBtn" class="hidden-force bg-rose-600 text-white font-medium text-xs px-3.5 h-9 rounded-xl shadow-sm hover:bg-rose-700 transition-colors">
+              <i class="fa-solid fa-trash mr-1"></i> Delete Selected
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Viewport -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex flex-col">
+        <div class="table-viewport-wrapper w-full">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-4 w-4"><input type="checkbox" id="selectAllCheckbox" class="rounded cursor-pointer"></th>
+                <th class="py-3 px-4">Telemetry Matrix</th>
+                <th class="py-3 px-4">Contact</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 hidden lg:table-cell">Next Action</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/50 text-xs text-slate-700 dark:text-slate-300">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Lead Modal -->
+  <div id="leadModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 dark:bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200/60 dark:border-slate-700 flex justify-between items-center">
+        <h3 id="leadModalTitle" class="text-sm font-bold">Mutate Matrix</h3>
+        <button id="closeModalBtn" class="text-slate-400 hover:text-slate-900 dark:hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="leadForm" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="formLeadId">
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Name</label><input type="text" id="formLeadName" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 text-xs outline-none"></div>
+          <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Place</label><input type="text" id="formLeadPlace" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 text-xs outline-none"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Mobile</label><input type="text" id="formLeadMobile" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 text-xs outline-none"></div>
+          <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Status</label>
+            <select id="formLeadStatus" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 text-xs outline-none">
+              <option value="NEW LEAD">NEW LEAD</option>
+              <option value="IN PROGRESS">IN PROGRESS</option>
+              <option value="CONVERTED">CONVERTED</option>
+            </select>
+          </div>
+        </div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Next Action Date</label><input type="date" id="formLeadFollowUp" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 text-xs outline-none"></div>
+        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Remarks</label><textarea id="formLeadRemarks" rows="3" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-2 px-3 text-xs outline-none"></textarea></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="submit" class="bg-slate-900 dark:bg-indigo-600 text-white text-xs font-semibold px-4 py-2 rounded-xl">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="leads.js"></script>
+</body>
+</html>

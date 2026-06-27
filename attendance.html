@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CLUBAD CRM - Attendance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');</style>
+</head>
+<body class="bg-[#fafafa] dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <span class="text-lg font-black text-indigo-600 dark:text-indigo-400">CLUBAD CRM</span>
+      <button id="logoutBtn" class="text-xs font-semibold text-rose-600 border border-slate-200 dark:border-slate-700 rounded-xl p-2 cursor-pointer">Logout</button>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+    
+    <!-- Geofence Punch Portal (For Assistants) -->
+    <section id="punchSection" class="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col items-center text-center">
+      <h3 class="text-xl font-black mb-2">Geofence Portal</h3>
+      <p class="text-xs text-slate-500 mb-8 max-w-sm">You must be within the office perimeter to punch your attendance.</p>
+      
+      <div class="flex gap-6">
+        <button id="checkInBtn" class="w-32 h-32 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 border-4 border-emerald-100 dark:border-emerald-800 flex flex-col items-center justify-center cursor-pointer hover:scale-105 transition-all">
+          <i class="fa-solid fa-right-to-bracket text-3xl"></i><span class="font-bold text-xs mt-1">CHECK IN</span>
+        </button>
+        <button id="checkOutBtn" class="w-32 h-32 rounded-full bg-rose-50 dark:bg-rose-900/30 text-rose-600 border-4 border-rose-100 dark:border-rose-800 flex flex-col items-center justify-center cursor-pointer hover:scale-105 transition-all">
+          <i class="fa-solid fa-right-from-bracket text-3xl"></i><span class="font-bold text-xs mt-1">CHECK OUT</span>
+        </button>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 gap-4 w-full max-w-xs bg-slate-50 dark:bg-slate-800 p-4 rounded-xl">
+        <div><p class="text-[9px] text-slate-400">PUNCH IN</p><p id="myPunchIn" class="font-mono font-bold">--:--</p></div>
+        <div><p class="text-[9px] text-slate-400">PUNCH OUT</p><p id="myPunchOut" class="font-mono font-bold">--:--</p></div>
+      </div>
+    </section>
+
+    <!-- Admin Roster (Visible to Admins) -->
+    <section id="adminRosterSection" class="hidden-force bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
+      <h3 class="text-base font-bold mb-4">Daily Roster</h3>
+      <table class="w-full text-xs text-left">
+        <thead class="text-slate-400 uppercase"><tr><th class="p-3">Staff</th><th class="p-3">In</th><th class="p-3">Out</th><th class="p-3">Status</th></tr></thead>
+        <tbody id="adminAttendanceBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script type="module" src="attendance.js"></script>
+</body>
+</html>

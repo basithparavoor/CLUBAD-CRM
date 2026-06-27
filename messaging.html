@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CLUBAD CRM - Internal Comms</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } } }
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+    .hidden-force { display: none !important; }
+    /* Hide scrollbar for cleaner chat view */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+<body class="bg-[#fafafa] dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-lg font-black tracking-tight text-indigo-600 dark:text-indigo-400">CLUBAD CRM</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="sessionUserBadge" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">-</span>
+        <button id="logoutBtn" class="text-xs font-semibold text-rose-600 border border-slate-200 dark:border-slate-700 rounded-xl p-2 cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-900/30">
+          <i class="fa-solid fa-power-off"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col md:flex-row gap-6">
+    <!-- Sidebar Navigation -->
+    <aside class="hidden md:block w-60 shrink-0 space-y-1">
+      <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase px-3 mb-2">Modules</p>
+      <a href="leads.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        <i class="fa-solid fa-wallet mr-2.5"></i> Leads Matrix
+      </a>
+      <a href="messaging.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-semibold bg-slate-900 dark:bg-indigo-600 text-white cursor-pointer">
+        <i class="fa-solid fa-comments mr-2.5"></i> Internal Comms
+      </a>
+    </aside>
+
+    <!-- Main Workspace: Messaging -->
+    <main class="flex-1 min-w-0 flex flex-col gap-5 h-[calc(100vh-8rem)]">
+      
+      <!-- Compose Message Form -->
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex flex-col gap-4 shrink-0">
+        <div><h3 class="text-base font-bold text-slate-900 dark:text-white">Encrypted Comms Channel</h3></div>
+        <form id="messagingForm" class="bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 p-4 rounded-xl flex flex-col gap-3">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Target</label>
+            <select id="messageReceiver" required class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg py-1.5 px-3 text-xs outline-none cursor-pointer">
+              <!-- Options populated dynamically -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Payload Content</label>
+            <textarea id="messageText" required rows="3" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg py-2 px-3 text-xs outline-none" placeholder="Type payload... Hint: Use @LID-XXXXXX to link a lead."></textarea>
+          </div>
+          <div class="text-right">
+            <button type="submit" id="dispatchBtn" class="bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white font-semibold text-xs px-5 py-2 rounded-xl cursor-pointer transition-colors shadow-sm">
+              <i class="fa-solid fa-paper-plane mr-1.5"></i> Dispatch
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Live Feed -->
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex flex-col flex-1 min-h-0">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Live Feed</h3>
+          <button id="refreshFeedBtn" class="text-xs text-slate-400 hover:text-indigo-500 transition-colors"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+        </div>
+        <div id="messagesFeedContainer" class="flex flex-col gap-3 flex-1 overflow-y-auto pr-2 pb-4">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+      
+    </main>
+  </div>
+
+  <script type="module" src="messaging.js"></script>
+</body>
+</html>

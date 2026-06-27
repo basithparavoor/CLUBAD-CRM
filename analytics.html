@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CLUBAD CRM - Analytics</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } } }
+    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+    .hidden-force { display: none !important; }
+  </style>
+</head>
+<body class="bg-[#fafafa] dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-lg font-black tracking-tight text-indigo-600 dark:text-indigo-400">CLUBAD CRM</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="sessionUserBadge" class="text-xs font-bold bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">-</span>
+        <button id="logoutBtn" class="text-xs font-semibold text-rose-600 border border-slate-200 dark:border-slate-700 rounded-xl p-2 cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-900/30">
+          <i class="fa-solid fa-power-off"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col md:flex-row gap-6">
+    <!-- Sidebar Navigation -->
+    <aside class="hidden md:block w-60 shrink-0 space-y-1">
+      <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase px-3 mb-2">Modules</p>
+      <a href="leads.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        <i class="fa-solid fa-wallet mr-2.5"></i> Leads Matrix
+      </a>
+      <a href="analytics.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-semibold bg-slate-900 dark:bg-indigo-600 text-white cursor-pointer">
+        <i class="fa-solid fa-chart-pie mr-2.5"></i> Analytics
+      </a>
+      <a href="attendance.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+        <i class="fa-solid fa-calendar-check mr-2.5"></i> Attendance
+      </a>
+    </aside>
+
+    <!-- Main Workspace: Analytics -->
+    <main class="flex-1 min-w-0 flex flex-col gap-5">
+      
+      <!-- Top Filters -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+        <h3 id="dashboardTitleText" class="text-base font-bold text-slate-900 dark:text-white">Performance Dashboard</h3>
+        
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <!-- Admin User Filter -->
+          <div id="adminUserFilterContainer" class="hidden-force flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 h-9">
+            <span class="text-[10px] font-bold text-slate-400 uppercase mr-2"><i class="fa-solid fa-user"></i></span>
+            <select id="dashUserFilter" class="bg-transparent text-slate-900 dark:text-white text-xs outline-none cursor-pointer w-24 sm:w-auto">
+              <option value="">All Staff</option>
+            </select>
+          </div>
+          <div class="flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 h-9">
+            <span class="text-[10px] font-bold text-slate-400 uppercase mr-2">From</span>
+            <input type="date" id="dashStartDate" class="bg-transparent text-slate-900 dark:text-white text-xs outline-none cursor-pointer">
+          </div>
+          <div class="flex items-center bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2 h-9">
+            <span class="text-[10px] font-bold text-slate-400 uppercase mr-2">To</span>
+            <input type="date" id="dashEndDate" class="bg-transparent text-slate-900 dark:text-white text-xs outline-none cursor-pointer">
+          </div>
+          <button id="clearFiltersBtn" class="text-[10px] text-slate-500 hover:text-rose-500 font-bold uppercase underline ml-1 cursor-pointer">Clear</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+          <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Total Leads</p>
+          <h3 id="dashTotalLeads" class="text-2xl font-black text-slate-900 dark:text-white">0</h3>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+          <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Conversion Rate</p>
+          <h3 id="dashConvRate" class="text-2xl font-black text-emerald-600 dark:text-emerald-400">0%</h3>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+          <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">Followups Today</p>
+          <h3 id="dashAttention" class="text-2xl font-black text-amber-600 dark:text-amber-500">0</h3>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+          <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase mb-1">New & Unprocessed</p>
+          <h3 id="dashNewLeads" class="text-2xl font-black text-indigo-600 dark:text-indigo-400">0</h3>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        
+        <!-- Left Column: Leaderboard & Pipeline -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+          
+          <!-- Leaderboard -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i> Staff Matrix Leaderboard</h3>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[9px] font-bold text-slate-400 uppercase">Points Basis:</span>
+                <span class="bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-mono text-[10px] font-bold px-2 py-0.5 rounded">1 Visit = 10 Pts</span>
+              </div>
+            </div>
+            <div class="border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 dark:bg-slate-800 text-[10px] font-bold uppercase text-slate-400 dark:text-slate-500 border-b border-slate-200/60 dark:border-slate-700">
+                  <tr>
+                    <th class="p-3 w-16 text-center">Rank</th>
+                    <th class="p-3">Staff Profile</th>
+                    <th class="p-3 text-center">Leads</th>
+                    <th class="p-3 text-center">Visits</th>
+                    <th class="p-3 text-right pr-4">Points Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/50 text-slate-700 dark:text-slate-300">
+                  <!-- Rendered via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pipeline -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase mb-4">Pipeline Distribution</h3>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-6 rounded-full overflow-hidden flex" id="dashPipelineBar"></div>
+            <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2" id="dashPipelineLegend"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Activity Feed -->
+        <div id="activityFeedContainer" class="hidden-force bg-white dark:bg-slate-900 p-5 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex flex-col">
+          <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase mb-4">Live System Feed</h3>
+          <div class="flex-1 overflow-y-auto max-h-[380px] pr-2 space-y-3" id="dashActivityFeed">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="analytics.js"></script>
+</body>
+</html>
