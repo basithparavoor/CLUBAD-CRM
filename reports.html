@@ -5,6 +5,7 @@
   <title>CLUBAD CRM - Batch Ingest</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="auth-guard.js"></script>
   <script>
     tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } } }
     if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
@@ -44,22 +45,37 @@
 
   <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col md:flex-row gap-6">
     <!-- Sidebar Navigation -->
-    <aside class="hidden md:block w-60 shrink-0 space-y-1">
-      <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase px-3 mb-2">Modules</p>
-      <a href="dashboard.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors">
-        <i class="fa-solid fa-chart-pie mr-2.5"></i> Dashboard
-      </a>
-      <a href="leads.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors">
-        <i class="fa-solid fa-wallet mr-2.5"></i> Leads Matrix
-      </a>
-      <!-- Admin Only Links -->
-      <a href="reports.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-semibold bg-slate-900 dark:bg-indigo-600 text-white cursor-pointer transition-colors">
-        <i class="fa-solid fa-layer-group mr-2.5"></i> Batch Ingest
-      </a>
-      <a href="staff.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors">
-        <i class="fa-solid fa-users mr-2.5"></i> Staff Admin
-      </a>
-    </aside>
+<aside class="hidden md:block w-60 shrink-0 space-y-1">
+  <p class="text-[10px] font-bold tracking-widest text-slate-400 uppercase px-3 mb-2">Modules</p>
+  
+  <!-- Public to all roles -->
+  <a href="dashboard.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+    <i class="fa-solid fa-chart-pie mr-2.5"></i> Dashboard
+  </a>
+  <a href="leads.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+    <i class="fa-solid fa-wallet mr-2.5"></i> Leads Matrix
+  </a>
+  <a href="attendance.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+    <i class="fa-solid fa-calendar-check mr-2.5"></i> Attendance
+  </a>
+  <a href="messaging.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+    <i class="fa-solid fa-comments mr-2.5"></i> Internal Comms
+  </a>
+  <a href="settings.html" class="w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+    <i class="fa-solid fa-shield mr-2.5"></i> Settings
+  </a>
+
+  <!-- Admin & MasterAdmin Only (Hidden for Assistants) -->
+  <a href="staff.html" class="admin-controlled w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+    <i class="fa-solid fa-users mr-2.5"></i> Staff Admin
+  </a>
+  <a href="reports.html" class="admin-controlled w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+    <i class="fa-solid fa-layer-group mr-2.5"></i> Batch Ingest
+  </a>
+  <a href="master.html" class="admin-controlled w-full flex items-center text-left text-xs px-3 py-2.5 rounded-xl font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+    <i class="fa-solid fa-crown mr-2.5"></i> Master & Pipeline
+  </a>
+</aside>
 
     <!-- Main Workspace: Batch Ingestion -->
     <main class="flex-1 min-w-0 flex flex-col gap-5">

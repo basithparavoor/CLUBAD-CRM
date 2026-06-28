@@ -138,12 +138,24 @@ document.getElementById('profileForm').addEventListener('submit', async (e) => {
   const rawPass = document.getElementById('profilePass').value;
 
   const updates = { name: name };
+  let authError = null;
 
+  // If the user typed a new password, tell Supabase Auth to update it securely
   if (rawPass.trim() !== '') {
+    const { error } = await supabase.auth.updateUser({ password: rawPass });
+    authError = error;
+    
+    // We also store a hash for your internal reference if needed
     updates.raw_key = rawPass;
     updates.password_hash = await computeSHA256(rawPass);
   }
 
+  if (authError) {
+    spawnToastNotification("Auth update failed: " + authError.message, "error");
+    return;
+  }
+
+  // Update the display name in the assistants table
   const { error } = await supabase.from('assistants').update(updates).eq('username', currentUser);
 
   if (error) {
@@ -151,11 +163,6 @@ document.getElementById('profileForm').addEventListener('submit', async (e) => {
   } else {
     spawnToastNotification("Profile updated securely.", "success");
     document.getElementById('profilePass').value = '';
-    
-    // If password was changed, update local session token
-    if (rawPass.trim() !== '') {
-      localStorage.setItem('crm_active_token', updates.password_hash);
-    }
   }
 });
 
